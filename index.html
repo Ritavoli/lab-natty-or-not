@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Natty ou Fake Natty? — Oceano & Automação</title>
+  <style>
+    :root {
+      --bg: #07131f;
+      --card: #0f2236;
+      --accent: #00c2ff;
+      --natty: #22c55e;
+      --fake: #f97316;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0c2944, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .img-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #06101a;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .caption {
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    button {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-natty { background: var(--natty); color: #052e16; }
+    .btn-fake { background: var(--fake); color: #431407; }
+    .btn-next {
+      margin-top: 16px;
+      width: 100%;
+      background: var(--accent);
+      color: #04202e;
+      display: none;
+    }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      display: none;
+      line-height: 1.4;
+    }
+    .feedback.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid var(--natty); }
+    .feedback.err { background: rgba(249, 115, 22, 0.15); border: 1px solid var(--fake); }
+    .result {
+      text-align: center;
+      display: none;
+    }
+    .result h2 { font-size: 1.6rem; margin-bottom: 10px; }
+    .result p { color: var(--muted); margin-bottom: 18px; }
+    .btn-restart { background: var(--accent); color: #04202e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌊 Natty ou Fake Natty?</h1>
+      <p>Edição Engenharia Oceânica &amp; Automação — Você consegue distinguir o que é real do que foi gerado por IA?</p>
+    </header>
+
+    <div class="card" id="quiz-card">
+      <div class="meta">
+        <span id="progress">Pergunta 1 de 4</span>
+        <span id="score">Pontos: 0</span>
+      </div>
+
+      <div class="img-box">
+        <img id="question-img" src="" alt="Imagem do desafio" />
+      </div>
+
+      <p class="caption" id="question-text"></p>
+
+      <div class="actions">
+        <button class="btn-natty" id="btn-natty" onclick="answer('natty')">🌿 Natty (Real)</button>
+        <button class="btn-fake" id="btn-fake" onclick="answer('fake')">🤖 Fake Natty (IA)</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Próxima →</button>
+    </div>
+
+    <div class="card result" id="result-card">
+      <h2 id="final-title"></h2>
+      <p id="final-text"></p>
+      <button class="btn-restart" onclick="restart()">Jogar novamente</button>
+    </div>
+  </div>
+
+  <script>
+    // Substitua os caminhos em `img` pelas suas imagens reais e geradas por IA na pasta `images/`
+    const questions = [
+      {
+        text: "ROV (Veículo Operado Remotamente) realizando inspeção em estrutura submarina.",
+        img: "images/rov-ia.jpg",
+        answer: "fake",
+        explanation: "Fake Natty! Gerada por IA. Repare nos detalhes dos cabos e na iluminação uniforme demais para águas profundas."
+      },
+      {
+        text: "Boia oceanográfica instrumentada para medição de ondas e correnteza.",
+        img: "images/boia-real.jpg",
+        answer: "natty",
+        explanation: "Natty! Foto real de campo, com desgaste natural de salinidade e bioincrustação."
+      },
+      {
+        text: "Braço robótico autônomo operando em ambiente offshore.",
+        img: "images/braco-ia.jpg",
+        answer: "fake",
+        explanation: "Fake Natty! Criada com IA generativa a partir de prompt técnico."
+      },
+      {
+        text: "Plataforma offshore enfrentando ondulação severa no Atlântico.",
+        img: "images/plataforma-real.jpg",
+        answer: "natty",
+        explanation: "Natty! Registro real das condições de mar."
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    function loadQuestion() {
+      const q = questions[current];
+      document.getElementById("progress").textContent = `Pergunta ${current + 1} de ${questions.length}`;
+      document.getElementById("score").textContent = `Pontos: ${score}`;
+      document.getElementById("question-img").src = q.img;
+      document.getElementById("question-text").textContent = q.text;
+      document.getElementById("feedback").style.display = "none";
+      document.getElementById("btn-next").style.display = "none";
+      document.getElementById("btn-natty").disabled = false;
+      document.getElementById("btn-fake").disabled = false;
+    }
+
+    function answer(choice) {
+      const q = questions[current];
+      const fb = document.getElementById("feedback");
+      const isCorrect = choice === q.answer;
+
+      if (isCorrect) score++;
+      document.getElementById("score").textContent = `Pontos: ${score}`;
+
+      fb.className = `feedback ${isCorrect ? "ok" : "err"}`;
+      fb.textContent = (isCorrect ? "✅ Acertou! " : "❌ Errou! ") + q.explanation;
+      fb.style.display = "block";
+
+      document.getElementById("btn-natty").disabled = true;
+      document.getElementById("btn-fake").disabled = true;
+      document.getElementById("btn-next").style.display = "block";
+    }
+
+    function nextQuestion() {
+      current++;
+      if (current < questions.length) {
+        loadQuestion();
+      } else {
+        document.getElementById("quiz-card").style.display = "none";
+        document.getElementById("result-card").style.display = "block";
+        document.getElementById("final-title").textContent = `Você fez ${score} de ${questions.length} pontos!`;
+        document.getElementById("final-text").textContent =
+          "Desafio DIO: Natural ou Fake Natty? Como Vencer na Era das IAs Generativas!";
+      }
+    }
+
+    function restart() {
+      current = 0;
+      score = 0;
+      document.getElementById("result-card").style.display = "none";
+      document.getElementById("quiz-card").style.display = "block";
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
